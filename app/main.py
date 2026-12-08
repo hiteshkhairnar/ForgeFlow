@@ -1,4 +1,6 @@
 
+import logging
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
@@ -16,6 +18,8 @@ from app.schemas.health import (
     HealthResponse,
     RootResponse,
 )
+
+logger = logging.getLogger(__name__)
 
 settings = get_settings()
 
@@ -44,7 +48,6 @@ app.include_router(jobs_router, prefix="/api/v1")
 app.include_router(workers_router, prefix="/api/v1")
 app.include_router(history_router, prefix="/api/v1")
 app.include_router(queues_router, prefix="/api/v1")
-
 
 
 @app.get(
@@ -92,7 +95,13 @@ def database_health():
             "status": "healthy",
             "database": "connected",
         }
+
     except SQLAlchemyError as exc:
+        logger.exception(
+            "Database health check failed. Exception type: %s",
+            type(exc).__name__,
+        )
+
         raise HTTPException(
             status_code=503,
             detail="Database connection unavailable",
