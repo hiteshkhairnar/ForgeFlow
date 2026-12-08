@@ -1,5 +1,5 @@
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from app.core.config import get_settings
@@ -11,12 +11,23 @@ engine = create_engine(
     pool_pre_ping=True,
     connect_args={
         "connect_timeout": settings.db_connect_timeout_seconds,
-        "options": (
-            f"-c statement_timeout={settings.db_statement_timeout_ms} "
-            f"-c lock_timeout={settings.db_lock_timeout_ms}"
-        ),
     },
 )
+
+
+if engine.dialect.name == "postgresql":
+
+    @event.listens_for(engine, "begin")
+    def set_transaction_timeouts(connection):
+        connection.exec_driver_sql(
+            f"SET LOCAL statement_timeout = "
+            f"'{settings.db_statement_timeout_ms}ms'"
+        )
+        connection.exec_driver_sql(
+            f"SET LOCAL lock_timeout = "
+            f"'{settings.db_lock_timeout_ms}ms'"
+        )
+
 
 SessionLocal = sessionmaker(
     bind=engine,
