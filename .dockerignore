@@ -1,0 +1,38 @@
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Frontend
+frontend/
+node_modules/
+dist/
+
+# Git and editor files
+.git/
+.github/
+.vscode/
+.idea/
+
+# Logs and temporary files
+*.log
+logs/
+.DS_Store
+Thumbs.db
+
+# Local-only utilities
+verify_db_timeouts.py
+inspect_openapi.py

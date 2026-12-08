@@ -1,0 +1,362 @@
+
+/* =========================================
+   FORGEFLOW SETTINGS PAGE
+========================================= */
+
+.settings-overview {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px;
+  margin-bottom: 30px;
+  border: 1px solid #30394a;
+  background: linear-gradient(120deg, #1b2638, #171f2e);
+  border-radius: 14px;
+}
+
+.settings-overview-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 54px;
+  height: 54px;
+  color: #a5b4fc;
+  background: #303b60;
+  border: 1px solid #46547d;
+  border-radius: 13px;
+}
+
+.settings-overview-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-overview-label {
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.settings-overview-content h2 {
+  margin: 6px 0;
+  color: #edf2fa;
+  font-size: 19px;
+  font-weight: 650;
+}
+
+.settings-overview-content p {
+  margin: 0;
+  color: #9aa8bb;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.settings-overall-status,
+.settings-health-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.settings-overall-status {
+  padding: 8px 12px;
+  border: 1px solid #394456;
+  border-radius: 20px;
+}
+
+.settings-overall-status > span,
+.settings-health-status > span {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.settings-overall-status.healthy,
+.settings-health-status.healthy {
+  color: #86efac;
+}
+
+.settings-overall-status.healthy > span,
+.settings-health-status.healthy > span {
+  background: #4ade80;
+  box-shadow: 0 0 8px #4ade8055;
+}
+
+.settings-overall-status.unhealthy,
+.settings-health-status.unhealthy {
+  color: #fca5a5;
+}
+
+.settings-overall-status.unhealthy > span,
+.settings-health-status.unhealthy > span {
+  background: #f87171;
+}
+
+.settings-overall-status.checking,
+.settings-health-status.checking {
+  color: #fcd34d;
+}
+
+.settings-overall-status.checking > span,
+.settings-health-status.checking > span {
+  background: #fbbf24;
+}
+
+.settings-section {
+  margin-bottom: 32px;
+}
+
+.settings-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 15px;
+}
+
+.settings-section-heading h2 {
+  margin: 0 0 5px;
+  color: #e5eaf3;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.settings-section-heading p {
+  margin: 0;
+  color: #8492a7;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.settings-health-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.settings-health-card {
+  min-width: 0;
+  padding: 20px;
+  background: #1b2432;
+  border: 1px solid #30394a;
+  border-radius: 12px;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.settings-health-card:hover {
+  border-color: #46536a;
+  transform: translateY(-2px);
+}
+
+.settings-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 19px;
+}
+
+.settings-card-icon {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  color: #a5b4fc;
+  background: #303b60;
+  border-radius: 10px;
+}
+
+.settings-health-card h3 {
+  margin: 0 0 7px;
+  color: #e7edf7;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.settings-health-card > p {
+  margin: 0;
+  color: #91a0b4;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.settings-health-card .settings-health-error {
+  margin-top: 12px;
+  padding: 9px 11px;
+  color: #fca5a5;
+  background: #48252d55;
+  border: 1px solid #713843;
+  border-radius: 7px;
+  overflow-wrap: anywhere;
+}
+
+.settings-health-details {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 17px;
+  padding-top: 14px;
+  border-top: 1px solid #30394a;
+}
+
+.settings-health-details > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  font-size: 11px;
+}
+
+.settings-health-details span {
+  color: #8492a7;
+  text-transform: capitalize;
+}
+
+.settings-health-details strong {
+  color: #cbd5e1;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.settings-information-panel {
+  padding: 4px 20px;
+  background: #1b2432;
+  border: 1px solid #30394a;
+  border-radius: 12px;
+}
+
+.settings-information-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 53px;
+  padding: 11px 0;
+  border-bottom: 1px solid #2b3545;
+  font-size: 12px;
+}
+
+.settings-information-row:last-child {
+  border-bottom: 0;
+}
+
+.settings-information-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #9ba9bc;
+}
+
+.settings-information-label svg {
+  flex-shrink: 0;
+  color: #8798b2;
+}
+
+.settings-information-row > strong {
+  color: #dce5f2;
+  font-weight: 600;
+  text-align: right;
+}
+
+.settings-information-row > code {
+  max-width: 60%;
+  color: #a5b4fc;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 11px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.settings-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px 17px;
+  color: #9eacc0;
+  background: #1b2638;
+  border: 1px solid #35435a;
+  border-radius: 10px;
+}
+
+.settings-note svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: #86a7ed;
+}
+
+.settings-note p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   SETTINGS RESPONSIVE
+========================================= */
+
+@media (max-width: 760px) {
+  .settings-health-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-overview {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .settings-overall-status {
+    margin-left: 74px;
+  }
+}
+
+@media (max-width: 480px) {
+  .settings-overview {
+    gap: 13px;
+    padding: 17px;
+  }
+
+  .settings-overview-icon {
+    width: 43px;
+    height: 43px;
+  }
+
+  .settings-overview-content {
+    flex-basis: calc(100% - 60px);
+  }
+
+  .settings-overview-content h2 {
+    font-size: 16px;
+  }
+
+  .settings-overall-status {
+    margin-left: 56px;
+  }
+
+  .settings-health-card {
+    padding: 16px;
+  }
+
+  .settings-information-panel {
+    padding: 4px 13px;
+  }
+
+  .settings-information-row {
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 11px;
+  }
+
+  .settings-information-label {
+    gap: 7px;
+  }
+
+  .settings-information-row > code {
+    max-width: 55%;
+    font-size: 10px;
+  }
+}
