@@ -6,6 +6,25 @@ ForgeFlow is a full-stack job orchestration platform built to reliably enqueue, 
 
 The project focuses on backend engineering principles including concurrency control, fault tolerance, idempotency, worker coordination, database consistency, and API reliability.
 
+## Live Demo
+
+**Deployed Application:** https://forgeflow-33a.pages.dev
+
+**Backend API:** https://forgeflow-api-ce4t.onrender.com
+
+ForgeFlow is publicly deployed and supports live job submission, monitoring, and execution.
+
+### Demo Availability Notice
+
+The demo uses a worker process that is not hosted continuously. Job execution therefore depends on worker availability.
+
+- You can access the dashboard and submit jobs.
+- When the demo worker is online, submitted jobs are processed normally.
+- When the worker is offline, submitted jobs remain persisted in the queue until a worker becomes available.
+- The backend API runs on Render's free tier and may experience delays when waking from inactivity.
+
+For the best live demonstration, job execution should be tested while the worker is online.
+
 ## Features
 
 ### Job Management
@@ -283,10 +302,15 @@ ForgeFlow incorporates several production-oriented engineering concepts:
 
 ## Project Status
 
-ForgeFlow has completed its core backend and frontend implementation and is undergoing final release preparation.
+ForgeFlow's core backend and frontend implementation is complete.
 
-The project is being prepared for public deployment, including production configuration, database hosting, independent worker hosting, and live end-to-end verification.
+- Backend and frontend test suites are passing.
+- Production frontend is deployed on Cloudflare Pages.
+- Backend API is deployed on Render.
+- Production PostgreSQL database is hosted on Neon.
+- Live job submission and end-to-end execution have been verified.
+- Independent, continuously hosted worker deployment remains outside the current free-tier setup.
 
----
+ForgeFlow is fully implemented and deployed. Its live demo supports job submission and monitoring, with execution dependent on worker availability.
 
 **ForgeFlow — Reliable execution. Observable workflows. Resilient workers.**
