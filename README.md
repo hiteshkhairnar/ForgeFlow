@@ -1,129 +1,164 @@
 # ForgeFlow
 
-**Reliable Distributed Job Orchestration Platform**
+[![CI](https://github.com/hiteshkhairnar/ForgeFlow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hiteshkhairnar/ForgeFlow/actions/workflows/ci.yml)
 
-ForgeFlow is a full-stack job orchestration platform built to reliably enqueue, execute, monitor, and recover background jobs. It provides persistent job management, independent workers, retry handling, queue controls, execution history, and operational monitoring.
+**Distributed Job Orchestration & Worker Execution Platform**
 
-The project focuses on backend engineering principles including concurrency control, fault tolerance, idempotency, worker coordination, database consistency, and API reliability.
+ForgeFlow is a PostgreSQL-backed job orchestration platform built with **Python, FastAPI, React, and TypeScript**. It coordinates asynchronous job submission, persistent queues, independent worker processes, retry scheduling, and execution monitoring.
 
-## Live Demo
+The project focuses on practical distributed-systems engineering: concurrent job claiming, idempotency, lease-based ownership, worker heartbeats, failure recovery, and observable job lifecycles.
 
-**Deployed Application:** https://forgeflow-33a.pages.dev
+**Local benchmark highlights**
 
-**Backend API:** https://forgeflow-api-ce4t.onrender.com
+- **15.57 jobs/sec** with 8 independent workers.
+- **4.95×** throughput compared with a single worker.
+- **720/720** benchmark jobs completed successfully.
+- **81.13 API submissions/sec** peak average throughput.
+- **1,200/1,200** measured API submissions accepted successfully.
 
-ForgeFlow is publicly deployed and supports live job submission, monitoring, and execution.
+## Live Deployment
 
-### Demo Availability Notice
+| Component | URL |
+|---|---|
+| Frontend | https://forgeflow-33a.pages.dev |
+| Backend API | https://forgeflow-api-ce4t.onrender.com |
+| Interactive API documentation | https://forgeflow-api-ce4t.onrender.com/docs |
 
-The demo uses a worker process that is not hosted continuously. Job execution therefore depends on worker availability.
-
-- You can access the dashboard and submit jobs.
-- When the demo worker is online, submitted jobs are processed normally.
-- When the worker is offline, submitted jobs remain persisted in the queue until a worker becomes available.
-- The backend API runs on Render's free tier and may experience delays when waking from inactivity.
-
-For the best live demonstration, job execution should be tested while the worker is online.
+**Demo availability:** The frontend and API are publicly deployed. The worker is not continuously hosted, so background execution depends on worker availability. Jobs submitted while no worker is online remain persisted until a worker becomes available. The free-tier API may also experience cold-start delays.
 
 ## Features
 
-### Job Management
-- Create, retrieve, list, and filter jobs
-- UUID-based job identification
-- Priority-based job processing
-- Configurable maximum attempts
-- Idempotency-key-based duplicate protection
-- Job lifecycle and status management
-- Job cancellation and retry handling
-- Pagination and search
-
-### Distributed Worker Execution
-- Independent worker processes
-- Worker registration and heartbeat tracking
-- Worker availability and status monitoring
-- Lease-based job ownership
-- Safe job claiming and execution
-- Worker shutdown handling
-- Recovery support for interrupted work
-
-### Retry and Fault Tolerance
-- Automatic retry scheduling
-- Exponential backoff
-- Configurable retry limits
-- Retryable and permanent task failures
-- Dead-letter job handling
-- Attempt-level execution tracking
-
-### Queue Management
-- Queue-level job organization
-- Queue inspection and monitoring
-- Pause and resume controls
-- Protection against job claiming while a queue is paused
-
-### Execution History and Monitoring
-- Persistent execution-attempt history
-- Execution status and duration tracking
-- Worker and task information
-- Job and attempt details
-- Operational metrics
-- API health checks
-- Database connectivity health checks
-
-### Frontend Dashboard
-- Overview dashboard and system metrics
-- Job listing, filtering, and details
-- Job creation interface
-- Queue management
-- Execution history and filtering
-- Dead-letter queue inspection
-- Worker monitoring and worker details
-- Settings and API documentation
+- **Job management:** Create, retrieve, filter, paginate, cancel, and retry jobs.
+- **Persistent queues:** Priority-based processing, queue inspection, and pause/resume controls.
+- **Worker coordination:** Independent worker processes, registration, heartbeat tracking, and lease-based job ownership.
+- **Fault tolerance:** Retry scheduling with exponential backoff, retryable and permanent failures, and dead-letter handling.
+- **Idempotency:** Idempotency-key-based duplicate submission protection.
+- **Execution history:** Persistent attempt records, status transitions, and execution duration tracking.
+- **Monitoring:** Job metrics, worker status, API health, and database health.
+- **Dashboard:** React and TypeScript interface for jobs, queues, workers, history, and failed jobs.
 
 ## Architecture
 
-ForgeFlow consists of three independently operated application components:
+ForgeFlow separates job submission and orchestration from background execution. Workers operate independently of the API process and coordinate through shared PostgreSQL storage.
 
-| Component | Responsibility | Technology |
-|---|---|---|
-| Frontend | Dashboard and user interface | React, TypeScript, Vite |
-| Backend API | Job management and orchestration | FastAPI, Python |
-| Worker | Background job execution | Python |
+```mermaid
+flowchart TB
+    U[User] --> F[React + TypeScript Dashboard]
+    F -->|REST API| A[FastAPI Backend]
+    A --> S[Application Services]
+    S --> D[(PostgreSQL)]
+    D --> W1[Worker Process 1]
+    D --> W2[Worker Process 2]
+    D --> WN[Worker Process N]
+    W1 --> T[Task Execution]
+    W2 --> T
+    WN --> T
+    T --> D
+    D --> S
+    S --> A
+    A --> F
+```
 
-PostgreSQL provides persistent storage. SQLAlchemy handles database operations, and Alembic manages schema migrations.
+### Job execution lifecycle
 
-The worker runs independently from the API process and communicates through the shared database.
+1. **Submission:** The client sends a job request to the FastAPI application.
+2. **Persistence:** The application validates and stores the job in PostgreSQL.
+3. **Claiming:** An available worker claims an eligible job using database-backed coordination and lease ownership.
+4. **Execution:** The worker executes the registered task and records its attempt.
+5. **Failure handling:** Retryable failures are rescheduled using exponential backoff. Permanent failures or exhausted retries enter the dead-letter state.
+6. **Completion:** Job and attempt states are persisted and exposed through the API and dashboard.
+
+| Component | Responsibility |
+|---|---|
+| React frontend | Job management and operational dashboard |
+| FastAPI backend | Request validation, orchestration, and API services |
+| PostgreSQL | Persistent jobs, attempts, queues, and worker records |
+| Independent workers | Job claiming, execution, heartbeats, and lifecycle reporting |
+| Alembic | Database schema migrations |
+
+## Performance Benchmarks
+
+Two separate local benchmarks measure API submission behavior and background worker execution. They measure different parts of the system and must not be interpreted as one combined throughput figure.
+
+### 1. Worker execution benchmark
+
+The benchmark ran independent Python worker processes against a shared local PostgreSQL database.
+
+| Workers | Average throughput | Average elapsed time |
+|---:|---:|---:|
+| 1 | 3.143 jobs/sec | 19.089 sec |
+| 2 | 6.020 jobs/sec | 9.968 sec |
+| 4 | 10.456 jobs/sec | 5.740 sec |
+| 8 | **15.569 jobs/sec** | **3.854 sec** |
+
+Results:
+- 60 jobs per run, with 3 repetitions for each worker count.
+- **12 successful runs and 720/720 completed jobs.**
+- 100% completion across measured jobs.
+- All 12 runs completed worker shutdown and registry cleanup.
+- Approximately **4.95× throughput** with 8 workers compared with one worker.
+
+**Measurement scope:** The workload used `demo.slow` with a configured 0.25-second delay. Timing included worker startup, registration, and execution, but excluded job creation. The environment was Windows 11, Python 3.12.1, 12 logical processors, and PostgreSQL 17 running locally in Docker.
+
+This is a controlled local benchmark, not a production capacity guarantee. It does not establish performance on multiple physical machines or for arbitrary CPU-bound workloads.
+
+- [Detailed worker benchmark report](docs/benchmarks/worker-execution-20261210-152505.md)
+- [Raw worker benchmark CSV](docs/benchmarks/worker-execution-20261210-152505.csv)
+- [Worker benchmark script](scripts/worker_benchmark.py)
+
+### 2. API submission load benchmark
+
+Measured `POST /api/v1/jobs` using an asynchronous HTTPX client against one Uvicorn process and an isolated local PostgreSQL database.
+
+| Concurrency | Average throughput | Average p95 latency |
+|---:|---:|---:|
+| 1 | 28.31 req/sec | 39.38 ms |
+| 5 | 79.66 req/sec | 85.45 ms |
+| 10 | **81.13 req/sec** | 178.59 ms |
+| 25 | 58.80 req/sec | 827.45 ms |
+
+Results:
+- Three independent runs.
+- 100 measured submissions per concurrency level per run.
+- **1,200/1,200 successful submissions.**
+- Zero failed measured requests.
+- 100% successful API response and job-persistence rate.
+
+Concurrency 10 produced the highest average throughput. At concurrency 25, throughput declined and latency increased substantially, indicating saturation under the tested configuration.
+
+**Measurement scope:** This benchmark measures API acceptance and database persistence, not background job completion.
+
+- [Detailed API load-test summary](docs/benchmarks/forgeflow-load-test-summary.md)
+- [API load-test script](scripts/load_test.py)
+- [Individual run 1](docs/benchmarks/local-load-test-20261209-171040.md)
+- [Individual run 2](docs/benchmarks/local-load-test-20261209-171202.md)
+- [Individual run 3](docs/benchmarks/local-load-test-20261209-171257.md)
 
 ## Technology Stack
 
 **Backend**
-- Python 3.12
-- FastAPI
-- SQLAlchemy 2
-- Pydantic
-- PostgreSQL
-- Alembic
-- Pytest
-- Ruff
+- Python 3.12, FastAPI, SQLAlchemy 2
+- Pydantic, PostgreSQL 17, Alembic
+- Pytest, Ruff
 
 **Frontend**
-- React
-- TypeScript
-- Vite
-- React Router
-- Recharts
-- Lucide React
-- Vitest
-- React Testing Library
+- React, TypeScript, Vite
+- React Router, Recharts, Lucide React
+- Vitest, React Testing Library
 
-**Infrastructure**
-- Docker
-- Docker Compose
-- PostgreSQL 17
+**Infrastructure and tooling**
+- Docker and Docker Compose
+- Independent Python worker processes
+- HTTPX benchmark client
+- GitHub Actions
 
-## Project Structure
+## Repository Structure
 
 ```text
-01-ForgeFlow/
+ForgeFlow/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 ├── app/
 │   ├── api/
 │   │   └── v1/
@@ -141,7 +176,11 @@ The worker runs independently from the API process and communicates through the 
 │       └── pages/
 ├── migrations/
 ├── tests/
+├── scripts/
+│   ├── load_test.py
+│   └── worker_benchmark.py
 ├── docs/
+│   └── benchmarks/
 ├── docker-compose.yml
 ├── requirements.txt
 ├── alembic.ini
@@ -154,163 +193,160 @@ The worker runs independently from the API process and communicates through the 
 
 - Python 3.12
 - Node.js and npm
-- Docker Desktop
-- PostgreSQL (provided through Docker Compose)
+- Docker Desktop or Docker Engine with Compose
 
-### 1. Set up the backend
+### 1. Clone the repository
 
-Create and activate a virtual environment:
+**PowerShell**
+
+```powershell
+git clone https://github.com/hiteshkhairnar/ForgeFlow.git
+cd ForgeFlow
+```
+
+**Bash**
+
+```bash
+git clone https://github.com/hiteshkhairnar/ForgeFlow.git
+cd ForgeFlow
+```
+
+### 2. Set up the backend
+
+**PowerShell**
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-```
-
-Install dependencies:
-
-```powershell
-pip install -r requirements.txt
-```
-
-### 2. Configure environment variables
-
-Create a `.env` file from the example:
-
-```powershell
+python -m pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
-Configure the database connection and other required application settings in `.env`.
+**Bash**
 
-Do not commit `.env` or production secrets to version control.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env
+```
+
+Configure the database connection and other required settings in `.env`. Never commit credentials or production secrets.
 
 ### 3. Start PostgreSQL
 
-```powershell
+**PowerShell and Bash**
+
+```bash
 docker compose up -d
 ```
 
 ### 4. Apply database migrations
 
-```powershell
+**PowerShell and Bash**
+
+```bash
 alembic upgrade head
 ```
 
 ### 5. Start the API server
 
-```powershell
+**PowerShell and Bash**
+
+```bash
 python -m uvicorn app.main:app --reload
 ```
 
-The API will be available at:
+The API is available at:
 
 - API root: `http://127.0.0.1:8000`
-- Interactive API documentation: `http://127.0.0.1:8000/docs`
+- Interactive documentation: `http://127.0.0.1:8000/docs`
 - Health check: `http://127.0.0.1:8000/health`
 - Database health: `http://127.0.0.1:8000/health/database`
 
-### 6. Start the worker
+### 6. Start a worker
 
-Open a separate terminal, activate the virtual environment, and run:
+In a separate terminal with the backend environment activated:
 
-```powershell
+```bash
 python -m app.workers
 ```
 
-Keep the worker running independently while testing job execution.
+Keep the worker running while testing job execution.
 
 ### 7. Start the frontend
 
-Open another terminal:
+**PowerShell**
 
 ```powershell
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-The frontend will be available at:
+**Bash**
 
-`http://localhost:5173`
+```bash
+cd frontend
+npm ci
+npm run dev
+```
 
-For a different API address, configure `VITE_API_URL` in the frontend environment. It should contain the API origin, without the `/api/v1` suffix.
+Open `http://localhost:5173`.
 
-## API Overview
+To use a different backend address, configure `VITE_API_URL` in the frontend environment. Set it to the API origin without the `/api/v1` suffix.
 
-The API uses the `/api/v1` prefix.
-
-| Endpoint group | Purpose |
-|---|---|
-| `/api/v1/jobs` | Job creation, retrieval, filtering, and management |
-| `/api/v1/queues` | Queue inspection and controls |
-| `/api/v1/workers` | Worker registration and monitoring |
-| `/api/v1/history` | Execution history and metrics |
-
-Refer to `/docs` for the interactive API reference and available request and response schemas.
-
-## Testing and Quality Checks
+## Testing
 
 ### Backend
 
-Run the test suite:
+Run from the repository root:
 
-```powershell
-pytest -v
-```
-
-Run static checks:
-
-```powershell
+```bash
 ruff check app tests
+pytest -v
 ```
 
 ### Frontend
 
-Run all tests:
+Run from the `frontend` directory:
 
-```powershell
-npm run test
-```
-
-Run linting:
-
-```powershell
+```bash
 npm run lint
-```
-
-Create a production build:
-
-```powershell
+npm test
 npm run build
 ```
 
-## Reliability and Engineering Considerations
+The latest recorded frontend verification completed with **592 passing tests**, a clean ESLint run, and a successful TypeScript/Vite production build. The latest recorded backend full test run completed with **287 passing tests**.
 
-ForgeFlow incorporates several production-oriented engineering concepts:
+## Continuous Integration
 
-- Database-backed job persistence
-- Idempotent job submission
-- Controlled job claiming and ownership
-- Lease and heartbeat management
-- Retry scheduling with exponential backoff
-- Separate execution-attempt records
-- Queue pause and resume coordination
-- Worker lifecycle management
-- Graceful shutdown handling
-- Database statement and lock timeouts
-- Automated backend and frontend testing
+GitHub Actions runs on pushes and pull requests targeting `main`.
 
-## Project Status
+The workflow is defined in [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
-ForgeFlow's core backend and frontend implementation is complete.
+**Backend job**
+- Starts PostgreSQL 17.
+- Installs pinned Python dependencies.
+- Applies Alembic migrations.
+- Runs Ruff.
+- Runs the pytest suite.
 
-- Backend and frontend test suites are passing.
-- Production frontend is deployed on Cloudflare Pages.
-- Backend API is deployed on Render.
-- Production PostgreSQL database is hosted on Neon.
-- Live job submission and end-to-end execution have been verified.
-- Independent, continuously hosted worker deployment remains outside the current free-tier setup.
+**Frontend job**
+- Sets up Node.js 22.
+- Installs dependencies with `npm ci`.
+- Runs ESLint.
+- Runs Vitest.
+- Builds the production frontend.
 
-ForgeFlow is fully implemented and deployed. Its live demo supports job submission and monitoring, with execution dependent on worker availability.
+## Engineering Scope and Limitations
+
+ForgeFlow demonstrates persistent job orchestration, independent worker coordination, retry and recovery behavior, and operational monitoring.
+
+The published performance results come from a single local machine and controlled workloads. They should not be interpreted as cloud deployment capacity, multi-machine scaling, or sustained production traffic performance.
+
+The public demo's worker is not continuously hosted. Continuous background execution in a production deployment would require a separately managed worker service.
+
+---
 
 **ForgeFlow — Reliable execution. Observable workflows. Resilient workers.**
