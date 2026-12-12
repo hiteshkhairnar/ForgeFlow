@@ -26,6 +26,36 @@ The project focuses on practical distributed-systems engineering: concurrent job
 
 **Demo availability:** The frontend and API are publicly deployed. The worker is not continuously hosted, so background execution depends on worker availability. Jobs submitted while no worker is online remain persisted until a worker becomes available. The free-tier API may also experience cold-start delays.
 
+## Product Walkthrough
+
+A short walkthrough of the ForgeFlow dashboard and job orchestration interface.
+
+<p align="center">
+  <img src="docs/screenshots/forgeflow-demo.gif" alt="ForgeFlow dashboard walkthrough" width="900">
+</p>
+
+<details>
+<summary>View dashboard screenshots</summary>
+
+### Overview
+<img src="docs/screenshots/overview.png" alt="ForgeFlow overview dashboard" width="900">
+
+### Jobs
+<img src="docs/screenshots/jobs.png" alt="ForgeFlow jobs dashboard" width="900">
+
+### Workers
+<img src="docs/screenshots/workers.png" alt="ForgeFlow worker dashboard" width="900">
+
+### Queue
+<img src="docs/screenshots/queue.png" alt="ForgeFlow queue dashboard" width="900">
+
+### Execution History
+<img src="docs/screenshots/execution-history.png" alt="ForgeFlow execution history" width="900">
+
+### Dead Letter Queue
+<img src="docs/screenshots/dead-letter-queue.png" alt="ForgeFlow dead letter queue" width="900">
+
+</details>
 ## Features
 
 - **Job management:** Create, retrieve, filter, paginate, cancel, and retry jobs.
